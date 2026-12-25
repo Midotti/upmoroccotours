@@ -9,3 +9,5 @@ Site statique. `node build.mjs` recrée le dossier `dist/`, à envoyer tel quel 
 - `src/` : style, scripts, carte 3D
 
 Version d'essai non indexée : `SITE_URL=https://… BASE=/dossier/ NOINDEX=1 node build.mjs`
+
+En ligne en version d'essai, cachée de Google : https://midotti.github.io/upmoroccotours/ (se met à jour à chaque envoi sur la branche `main`).
