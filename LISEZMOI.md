@@ -6,6 +6,8 @@ Site statique. `node build.mjs` recrée le dossier `dist/`, à envoyer tel quel 
 - `data/seo.mjs` : présentations, Highlights et textes SEO des circuits, activités et villes
 - `data/legs.mjs` : textes des journées, partagés entre les circuits
 - `data/blog.mjs` : articles du blog (copier un bloc pour en ajouter un)
+- `data/zh/*.txt` : chinois traditionnel, chaque texte anglais suivi de « = » et de sa traduction. `node build.mjs` signale les textes à traduire
+- `tools/zh-font.mjs` : police chinoise des titres, à relancer si les titres chinois changent
 - `build.mjs` : pages, questions fréquentes, coordonnées (en haut du fichier)
 - `src/` : style, scripts, carte 3D
 

@@ -113,3 +113,27 @@ footer{background:#0b1a3b;color:#dbe3f4;padding:clamp(40px,5vw,72px) var(--pad) 
  .mosaic,.grid3,.grid3.n2{display:grid;grid-template-columns:1fr}.mosaic .tcard,.mosaic .tcard:nth-child(-n+2){grid-column:auto}.camps,.quote,.fgrid,.steps{grid-template-columns:1fr}.night .wrap{padding-top:44svh}.night::after{background:linear-gradient(#0b153033,#0b153000 18%,#0b153059 38%,#0b1530d1 62%,#0b1530f2)}.vbtn{bottom:auto;top:18px}#filter{grid-template-columns:1fr 1fr}#filter p{grid-column:1/-1;margin:0}.duo img{height:44vw}.quote .btn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}@view-transition{navigation:none}}
+/* choix de langue */
+#menu .lang{font-weight:600;border:1.5px solid currentColor;border-radius:99px;padding:7px 14px;font-size:15px;line-height:1.3;font-family:Figtree,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}#menu .lang:hover{text-decoration:none!important;background:#8d9ab533}
+@media(max-width:1200px) and (min-width:1061px){#menu a{font-size:15px}#menu .btn{padding:8px 14px}.brand{font-size:18px}}
+@media(max-width:1060px){#menu a.lang:not(.btn){font:600 18px/1.3 Figtree,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;margin-top:16px;padding:12px 22px}}
+/* chinois traditionnel */
+html:lang(zh-Hant){--d:"Reem Kufi","Up Serif TC","Songti TC","Noto Serif TC","PMingLiU",serif}
+:lang(zh-Hant) body{font-family:Figtree,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;line-height:1.8;line-break:strict}
+:lang(zh-Hant) :is(h1,h2,h3){line-height:1.32;letter-spacing:.02em;font-weight:600;word-spacing:0;text-wrap:balance}
+:lang(zh-Hant) :is(p,li,dd,summary,.btn,strong,span){word-spacing:0;text-wrap:pretty}
+:lang(zh-Hant) :is(h1,h2,h3){word-break:keep-all;overflow-wrap:anywhere}.k{display:inline-block;text-wrap:balance}:lang(zh-Hant) #pick li button::before{content:"第 " counter(d) " 天";flex-basis:58px}
+:lang(zh-Hant) h1{font-size:clamp(33px,4.600vw,62px)}:lang(zh-Hant) h2{font-size:clamp(27px,3vw,42px)}
+:lang(zh-Hant) .hero h1{font-size:clamp(33px,4.700vw,70px);max-width:13em}:lang(zh-Hant) .phero h1{max-width:15em}:lang(zh-Hant) .night h2{font-size:clamp(36px,4.600vw,62px)}
+:lang(zh-Hant) :is(.hero p,.phero p,.lhead p,.intro){max-width:36em;line-height:1.75}:lang(zh-Hant) .faq p{max-width:40em}:lang(zh-Hant) .ask-band p{max-width:26em}
+:lang(zh-Hant) :is(.tx strong,.arow strong,.keys dd,.facts strong,.strip strong,.steps strong,.why strong,.clist strong,.places>span,.day>b,.hud b){font-weight:600;line-height:1.4}
+:lang(zh-Hant) .lead p{font-size:18px;line-height:1.85}:lang(zh-Hant) .hl li{line-height:1.6}:lang(zh-Hant) .hl li::before{top:17px}:lang(zh-Hant) .yes li::before{top:18px}:lang(zh-Hant) :is(.sgrid,.trips) .yes li::before{top:12px}:lang(zh-Hant) .no li::before{top:23px}
+:lang(zh-Hant) .post{max-width:min(700px,100vw - 2*var(--pad))}:lang(zh-Hant) :is(.post p,.post li){font-size:18px;line-height:1.95}
+:lang(zh-Hant) .grp{grid-template-columns:132px 1fr}:lang(zh-Hant) .direct a{font-family:Figtree,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:19px;line-height:1.95}.direct svg{width:22px;height:22px;flex:none}
+@media(max-width:899px){:lang(zh-Hant) .pin .rhead h2{font-size:24px}:lang(zh-Hant) #menu a:not(.btn,.lang){font-size:25px}}
+.mlang{display:none}
+@media(max-width:1060px){.mlang{display:grid;place-items:center;margin-left:auto;min-width:48px;min-height:36px;padding:0 12px;border:1.5px solid currentColor;border-radius:99px;color:inherit;text-decoration:none;font:600 15px/1 Figtree,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}header.top{gap:14px}}
+.mlang,#menu-btn,.brand span{white-space:nowrap}
+@media(max-width:480px){.brand{font-size:18px;gap:9px}.brand img{height:44px}#menu-btn{min-width:44px;justify-content:center}#menu-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:360px){.brand{font-size:16px}.mlang{padding:0 9px;min-width:44px}}
+@media(max-width:640px){table{min-width:0;display:block}thead{display:none}tbody,tr,td{display:block}tr{border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:14px}td{border:0;padding:6px 0}td::before{content:attr(data-l);display:block;font-size:15px;color:var(--soft)}td:first-child{font-weight:600}}
