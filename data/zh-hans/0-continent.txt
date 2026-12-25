@@ -1,0 +1,17 @@
+# Généré par tools/zh-hans.mjs
+WhatsApp
+= 微信咨询
+Send on WhatsApp
+= 复制内容，用微信发送
+Send by email
+= 用电子邮件发送
+This opens WhatsApp or your email with the message ready. Nothing is sent until you press send.
+= 点击后会复制询价内容，并显示我们的微信二维码。添加好友后粘贴发送即可。也可以选择电子邮件。
+<0>Easy to reach</0>We answer on WhatsApp day and night, before and during your trip.
+= <0>随时联系</0>出发前和旅途中，都可以通过微信或 WhatsApp 联系我们。
+Ask us. We answer on WhatsApp day and night.
+= 问我们吧，微信或 WhatsApp 都可以。
+Plan your private Morocco tour with us. Message Up Morocco Tours in Marrakech on WhatsApp at +212 708 137 836 or by email. We answer day and night.
+= 和我们一起规划摩洛哥私人包车。可通过微信、WhatsApp +212 708 137 836 或电子邮件联系马拉喀什的 Up Morocco Tours，日夜都有回复。
+Photo and Map Credits | Up Morocco Tours
+= 图片与地图来源 | Up Morocco Tours

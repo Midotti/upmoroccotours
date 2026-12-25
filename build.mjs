@@ -1,5 +1,5 @@
 // Génère le site statique dans dist/.  SITE_URL=https://… BASE=/ NOINDEX=1 node build.mjs
-import fs from 'fs';import path from 'path';import {createHash} from 'crypto';import * as zh from './src/i18n.mjs';
+import fs from 'fs';import path from 'path';import {createHash} from 'crypto';import {langue} from './src/i18n.mjs';
 import {legs,names} from './data/legs.mjs';import {tours,activities,daytrips,starts} from './data/tours.mjs';import {posts} from './data/blog.mjs';import {seo,actHl,landing,actMore,dayMore} from './data/seo.mjs';
 const {places,legs:R}=JSON.parse(fs.readFileSync('data/routes.json'));const PH=JSON.parse(fs.readFileSync('data/photos.json'));
 const SITE=(process.env.SITE_URL||'https://upmoroccotours.com').replace(/\/$/,''),B=process.env.BASE||'/',NOINDEX=!!process.env.NOINDEX;
@@ -9,7 +9,9 @@ const SOCIAL=[['instagram','Instagram','https://www.instagram.com/upmoroccotours
 const ico=k=>`<svg class="i-${k}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${fs.readFileSync(`src/icons/${k}.svg`,'utf8').match(/ d="([^"]+)"/)[1]}"/></svg>`;
 for(const[,n,l]of SOCIAL)if(!l)console.warn('lien à ajouter : '+n);
 // Version des fichiers, pour que les visiteurs reçoivent toujours les derniers styles et scripts
-const VER=createHash('sha1').update(['src/site.css','src/site.js','src/map.js','data/routes.json','data/legs.mjs','src/zh-font.css',...fs.readdirSync('data/zh').map(f=>'data/zh/'+f)].filter(f=>fs.existsSync(f)).map(f=>fs.readFileSync(f)).join('')).digest('hex').slice(0,8);
+const VER=createHash('sha1').update(['src/site.css','src/site.js','src/map.js','data/routes.json','data/legs.mjs','src/zh-font.css',...['data/zh','data/zh-hans'].flatMap(d=>fs.existsSync(d)?fs.readdirSync(d).map(f=>d+'/'+f):[])].filter(f=>fs.existsSync(f)).map(f=>fs.readFileSync(f)).join('')).digest('hex').slice(0,8);
+// Langues ajoutées à l'anglais
+const LANGS=[langue({lang:'zh-Hant',PRE:'zh-hant/',D:'data/zh'}),langue({lang:'zh-Hans',PRE:'zh-hans/',D:'data/zh-hans'})],LN={en:['English','中文'],'zh-Hant':['繁體中文','繁體'],'zh-Hans':['简体中文','简体']};
 const D='dist';fs.rmSync(D,{recursive:true,force:true});fs.cpSync('static',D,{recursive:true});
 const h=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const u=p=>B+(p?p.replace(/^\//,'').replace(/\/?$/,'/'):'');
@@ -21,6 +23,8 @@ for(const t of tours){t.days=t.legs.length;t.km=t.legs.reduce((a,k)=>a+(R[legs[k
 const pages=[],allPages=[];const IC={wa:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.970.78.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.140c-.25-.12-1.460-.72-1.680-.8-.23-.08-.4-.12-.56.13-.16.24-.64.8-.78.960-.14.16-.29.18-.54.06a6.700 6.700 0 0 1-3.350-2.930c-.25-.43.25-.4.72-1.340.08-.16.04-.3-.02-.42l-.76-1.830c-.2-.48-.4-.41-.56-.42h-.47a.9.9 0 0 0-.66.31 2.770 2.770 0 0 0-.86 2.060c0 1.210.88 2.380 1 2.550.13.16 1.740 2.660 4.220 3.730 1.570.68 2.180.73 2.970.62.48-.07 1.460-.6 1.670-1.170.2-.58.2-1.070.14-1.170-.06-.1-.22-.16-.47-.29Z"/></svg>'};
 const NAV=[['morocco-itineraries','Tours'],['private-tours-of-morocco','Private tours'],['best-day-trips-from-marrakech','Day trips'],['activities','Activities'],['blog','Blog'],['about','About us'],['contact','Contact']];
 const org={'@type':'TravelAgency','@id':SITE+'/#org',name:'Up Morocco Tours',url:SITE+'/',logo:SITE+'/icon-512.png',image:SITE+'/img/og-hero.jpg',email:MAIL,telephone:'+212708137836',address:{'@type':'PostalAddress',addressLocality:'Marrakesh',postalCode:'40160',addressCountry:'MA'},areaServed:'Morocco',sameAs:SOCIAL.map(s=>s[2]).filter(l=>l.startsWith('http'))};
+// Menu de langue, le même sur ordinateur et téléphone
+const langs=(url,cur)=>`<details class="langs"><summary aria-label="${cur==='en'?'Language':cur==='zh-Hans'?'语言':'語言'}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5.500-5 12.500 0 18M12 3c5 5.500 5 12.500 0 18"/></g></svg><span>${LN[cur][1]}</span></summary><div>${[['en',''],...LANGS.map(l=>[l.lang,l.PRE])].map(([l,p])=>`<a lang="${l}" hreflang="${l}" href="${B+p}${url?url+'/':''}"${l===cur?' aria-current="true"':''}>${LN[l][0]}</a>`).join('')}</div></details>`;
 function page(url,{title,md,body,og='hero',over=false,ld=[],crumbs,cls='',noindex=false}){
  if(title.length>62)console.warn('titre long',title.length,title);if(md.length>158||md.length<90)console.warn('desc',md.length,url,md);
  const can=SITE+'/'+(url?url+'/':'');const graph=[org,...ld];if(crumbs)graph.push({'@type':'BreadcrumbList',itemListElement:[['Home',''],...crumbs,[null,url]].filter(c=>c[0]).map((c,i)=>({'@type':'ListItem',position:i+1,name:c[0],item:SITE+'/'+(c[1]?c[1]+'/':'')}))});
@@ -31,7 +35,7 @@ function page(url,{title,md,body,og='hero',over=false,ld=[],crumbs,cls='',noinde
 <title>${h(title)}</title>
 <meta name="description" content="${h(md)}">
 ${NOINDEX||noindex?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${can}">`}
-${url==='404'?'':`<link rel="alternate" hreflang="en" href="${can}"><link rel="alternate" hreflang="zh-Hant" href="${SITE}/${zh.PRE}${url?url+'/':''}"><link rel="alternate" hreflang="x-default" href="${can}">`}
+${url==='404'?'':`<link rel="alternate" hreflang="en" href="${can}">${LANGS.map(l=>`<link rel="alternate" hreflang="${l.lang}" href="${SITE}/${l.PRE}${url?url+'/':''}">`).join('')}<link rel="alternate" hreflang="x-default" href="${can}">`}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Up Morocco Tours"><meta property="og:title" content="${h(title)}"><meta property="og:description" content="${h(md)}"><meta property="og:url" content="${can}"><meta property="og:image" content="${SITE}/img/og-${og}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#102654">
 <link rel="icon" href="${B}icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="${B}icon-180.png">
@@ -42,8 +46,8 @@ ${url==='404'?'':`<link rel="alternate" hreflang="en" href="${can}"><link rel="a
 <body class="${over?'over ':''}${cls}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="${u('')}"><img class="lt" src="${B}emblem-light.webp" alt="" width="199" height="240"><img class="dk" src="${B}emblem.webp" alt="" width="199" height="240"><span translate="no">Up Morocco <small>Tours</small></span></a>
-${url==='404'?'':`<a class="mlang" lang="zh-Hant" hreflang="zh-Hant" href="${B+zh.PRE}${url?url+'/':''}">中文</a>`}<button id="menu-btn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i></i></button>
-<nav id="menu" aria-label="Main">${NAV.map(([p,n])=>`<a href="${u(p)}"${url===p||(p==='blog'&&(url.startsWith('blog/')||url==='top-things-to-do-in-merzouga'))?' aria-current="page"':''}>${n}</a>`).join('')}<a class="btn" href="${wa('Hello Up Morocco Tours, I would like to plan a trip to Morocco.')}" target="_blank" rel="noopener">${IC.wa}WhatsApp</a>${url==='404'?'':`<a class="lang" lang="zh-Hant" hreflang="zh-Hant" href="${B+zh.PRE}${url?url+'/':''}">繁體中文</a>`}</nav></header>
+<button id="menu-btn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i></i></button>
+<nav id="menu" aria-label="Main">${NAV.map(([p,n])=>`<a href="${u(p)}"${url===p||(p==='blog'&&(url.startsWith('blog/')||url==='top-things-to-do-in-merzouga'))?' aria-current="page"':''}>${n}</a>`).join('')}<a class="btn" href="${wa('Hello Up Morocco Tours, I would like to plan a trip to Morocco.')}" target="_blank" rel="noopener">${IC.wa}WhatsApp</a></nav>${url==='404'?'':langs(url,'en')}</header>
 <main id="main">${body}</main>
 <footer><div class="fgrid"><div><img src="${B}emblem-light.webp" alt="" width="66" height="80" loading="lazy"><p>Private Morocco tours, planned and driven by a family team in Marrakech.</p></div>
 <div><h2>Tours from</h2><ul>${Object.values(starts).map(s=>`<li><a href="${u(s.url)}">${s.n}</a></li>`).join('')}</ul></div>
@@ -99,7 +103,7 @@ page('',{title:'Private Morocco Desert Tours & Sahara Trips | Up Morocco Tours',
  body:`<section class="hero"><div class="slides"><div class="sl on first">${img('hero','100vw',{eager:1})}</div></div><template id="hs">${SL.slice(1).map(([p])=>`<div class="sl">${img(p,'100vw')}</div>`).join('')}</template><div class="wrap"><div><h1>Private Morocco tours, from the old medinas to the Sahara</h1><p>We are a family team in Marrakech. Tell us where you land and how long you have. We plan the road, the driver and the nights.</p></div>
 <form id="finder"><label>I start in<select id="f-from">${Object.entries(START).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><label>I have<select id="f-len"></select></label><button class="btn">Show me the route</button></form></div><div class="places" hidden><span id="pl-n">${SL[0][1]}</span><div role="group" aria-label="Choose a picture">${SL.map(([p,n,c],i)=>`<button type="button" data-c="${c}" aria-label="${n}"${i?'':' aria-current="true"'}><i></i></button>`).join('')}<button type="button" class="hp" aria-label="Pause pictures"></button></div></div></section>
 <section class="route" id="route"><div id="map" data-mode="home" role="img" aria-label="3D relief map of Morocco showing the route of the selected tour"></div><div class="panel"><h2>See your route before you travel</h2><div id="cities" class="chips" role="group" aria-label="Starting city">${Object.keys(START).map(k=>`<button type="button" data-c="${k}">${starts[k].n}</button>`).join('')}</div><div id="chips" class="chips sm" role="group" aria-label="Tour length"></div>
-<div id="pick" aria-live="polite"><h3></h3><p></p><ol></ol><div class="acts"><a class="btn see" href="${u('morocco-itineraries')}">See this tour</a><a class="btn line ask" href="${wa('Hello Up Morocco Tours!')}" target="_blank" rel="noopener">${IC.wa}Ask for a price</a></div></div></div></section>
+<div id="pick" aria-live="polite"><h3></h3><p></p><ol></ol><div class="acts"><a class="btn see" href="${u('morocco-itineraries')}">See this tour</a><a class="btn line ask" href="${wa('Hello Up Morocco Tours, I would like a price for a tour.')}" target="_blank" rel="noopener">${IC.wa}Ask for a price</a></div></div></div></section>
 <section class="facts"><ul><li><strong>Private</strong>Your own car and English-speaking driver, from pickup to drop-off.</li><li><strong>Flexible</strong>Every route can be longer, shorter or different. Just say so.</li><li><strong>Simple to book</strong>A small deposit holds your dates. The rest is paid on day one.</li><li><strong>Easy to reach</strong>We answer on WhatsApp day and night, before and during your trip.</li></ul></section>
 <section class="pop"><div class="wrap"><div class="head"><h2>Good tours to start with</h2><a href="${u('morocco-itineraries')}">All ${tours.length} tours</a></div><div class="mosaic">${pop.slice(0,6).map((t,i)=>card(t,i<2?'(min-width:900px) 620px,100vw':undefined)).join('')}</div></div></section>
 <section class="who"><div class="wrap cols">${img('tea','(min-width:900px) 620px,100vw')}<div><h2>Morocco with people who live here</h2><p>Up Morocco Tours is a local company rooted in Marrakech. We believe every traveller deserves more than a ready-made itinerary, so we plan private, customised Morocco tours: Sahara desert tours, imperial cities, the Atlas mountains and day trips from Marrakech.</p><p>Our guides grew up on the lanes and mountain paths they show you. We are a family business, and we keep Moroccan hospitality at the centre of everything we do.</p><a class="btn" href="${u('about')}">More about us</a></div></div></section>
@@ -238,20 +242,23 @@ AddOutputFilterByType DEFLATE text/html text/css text/javascript application/jso
 `);
 for(const[a,b]of Object.entries(red)){const f=path.join(D,a,'index.html');if(fs.existsSync(f))throw Error('collision '+a);if(!fs.existsSync(path.join(D,b,'index.html')))throw Error('cible '+b);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,`<!doctype html><meta charset="utf-8"><title>Moved</title>${NOINDEX?'<meta name="robots" content="noindex">':""}<link rel="canonical" href="${SITE}/${b?b+'/':''}"><meta http-equiv="refresh" content="0;url=${u(b)}"><a href="${u(b)}">This page has moved</a>`)}
 const today=new Date().toISOString().slice(0,10);
-fs.writeFileSync(D+'/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.flatMap(p=>['',zh.PRE].map(x=>`<url><loc>${SITE}/${x}${p?p+'/':''}</loc><lastmod>${today}</lastmod></url>`)).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(D+'/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.flatMap(p=>['',...LANGS.map(l=>l.PRE)].map(x=>`<url><loc>${SITE}/${x}${p?p+'/':''}</loc><lastmod>${today}</lastmod></url>`)).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(D+'/robots.txt',NOINDEX?'User-agent: *\nDisallow: /\n':`User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 const LG={};for(const[k,l]of Object.entries(legs))LG[k]=l.r?{line:R[l.r].line,stops:R[l.r].via}:{at:l.at};
 fs.writeFileSync(D+'/routes.json',JSON.stringify({places,names,legs:LG}));
 const hf=path.join(D,'index.html');fs.writeFileSync(hf,fs.readFileSync(hf,'utf8').replace('<script type="module"',`<script type="application/json" id="tours-data">${JSON.stringify(homeTours).replace(/</g,'\\u003c')}</script>\n<script type="module"`));
 fs.writeFileSync(D+'/site.css',(fs.readFileSync('src/site.css','utf8')+(fs.existsSync('src/zh-font.css')?fs.readFileSync('src/zh-font.css','utf8'):'')).replaceAll('url(/',`url(${B}`));for(const f of['site.js','map.js'])fs.copyFileSync('src/'+f,D+'/'+f);
-// ───── Version en chinois traditionnel
-const isPage=new Set(allPages.filter(p=>p!=='404'));let nz=0;for(const p of isPage){let t=fs.readFileSync(path.join(D,p,'index.html'),'utf8');const en=B+(p?p+'/':'');
- t=t.replace(/<a class="lang"[^>]*>[^<]*<\/a>/,'@@1@@').replace(/<a class="mlang"[^>]*>[^<]*<\/a>/,'@@2@@').replace(/(<link rel="alternate"[^>]*>)+/,m=>'<!--'+m+'-->');
- let o=zh.page(t,{B,SITE,url:p,isPage:x=>isPage.has(x)}).replace('@@2@@',`<a class="mlang" lang="en" hreflang="en" href="${en}">EN</a>`).replace('@@1@@',`<a class="lang" lang="en" hreflang="en" href="${en}">English</a>`).replace(/<!--(<link rel="alternate"[\s\S]*?)-->/,'$1').replace(`<link rel="canonical" href="${SITE}/${p?p+'/':''}">`,`<link rel="canonical" href="${SITE}/${zh.PRE}${p?p+'/':''}">`);
- // Contact : WeChat et Xiaohongshu mis en avant pour les visiteurs sinophones
- o=o.replace(/(<p class="direct">)([\s\S]*?)(<\/p>)/g,(m,a,b,c)=>a+`<a href="${B}wechat-qr.png" data-wechat aria-haspopup="dialog">${ico('wechat')}微信 WeChat</a>`+b+`<a href="${SOCIAL.find(x=>x[0]==='xiaohongshu')[2]}" target="_blank" rel="noopener">小紅書 RedNote</a>`+c).replace('</title>','</title>\n<meta property="og:locale" content="zh_TW">').replace(/\.css\?v=/,'.css?v=');
- const f=path.join(D,zh.PRE,p,'index.html');fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,o);nz++}
-fs.writeFileSync(D+'/routes-zh.json',JSON.stringify({places,names:Object.fromEntries(Object.entries(names).map(([k,v])=>[k,zh.tr(v,'carte')])),legs:LG}));
-if(zh.missing.size){fs.mkdirSync('.tmp',{recursive:true});fs.writeFileSync('.tmp/manquants.json',JSON.stringify([...zh.missing],null,0));console.warn('chinois : '+zh.missing.size+' textes à traduire (liste dans .tmp/manquants.json)')}
-console.log(nz+' pages en chinois traditionnel');
+// ───── Versions chinoises
+const isPage=new Set(allPages.filter(p=>p!=='404'));
+for(const L of LANGS){let nz=0;const og=L.hans?'zh_CN':'zh_TW';
+ for(const p of isPage){const u2=p?p+'/':'';let t=fs.readFileSync(path.join(D,p,'index.html'),'utf8').replace(/<details class="langs">[\s\S]*?<\/details>/,'@@1@@').replace(/(<link rel="alternate"[^>]*>)+/,m=>'<!--'+m+'-->');
+  let o=L.page(t,{B,SITE,url:p,isPage:x=>isPage.has(x)}).replace('@@1@@',langs(p,L.lang)).replace(/<!--(<link rel="alternate"[\s\S]*?)-->/,'$1').replace(`<link rel="canonical" href="${SITE}/${u2}">`,`<link rel="canonical" href="${SITE}/${L.PRE}${u2}">`);
+  // Contact : WeChat et Xiaohongshu mis en avant pour les visiteurs sinophones
+  o=o.replace(/(<p class="direct">)([\s\S]*?)(<\/p>)/g,(m,a,b,c)=>a+`<a href="${B}wechat-qr.png" data-wechat aria-haspopup="dialog">${ico('wechat')}微信 WeChat</a>`+(L.hans?b.replace(/<a href="[^"]*" data-wechat data-copy="[^"]*"[^>]*>[\s\S]*?<\/a>/,`<a href="tel:+${WA}">${TEL}</a>`):b)+`<a href="${SOCIAL.find(x=>x[0]==='xiaohongshu')[2]}" target="_blank" rel="noopener">${L.hans?'小红书':'小紅書'} RedNote</a>`+c).replace('</title>',`</title>\n<meta property="og:locale" content="${og}">`);
+  // Chine continentale : WhatsApp y est bloqué, WeChat le remplace sur les boutons
+  if(L.hans)o=o.replaceAll(IC.wa,ico('wechat').replace('<svg','<svg width="22" height="22"')).replace(/(data-copy="[^"]*") target="_blank" rel="noopener"/g,'$1');
+  const f=path.join(D,L.PRE,p,'index.html');fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,o);nz++}
+ fs.writeFileSync(D+`/routes-${L.lang}.json`,JSON.stringify({places,names:Object.fromEntries(Object.entries(names).map(([k,v])=>[k,L.tr(v,'carte')])),legs:LG}));
+ if(L.missing.size){fs.mkdirSync('.tmp',{recursive:true});fs.writeFileSync('.tmp/manquants.json',JSON.stringify([...L.missing],null,0));console.warn(L.lang+' : '+L.missing.size+' textes à traduire (liste dans .tmp/manquants.json)')}
+ console.log(nz+' pages '+L.lang)}
 console.log(pages.length+' pages, '+Object.keys(red).length+' redirections');
