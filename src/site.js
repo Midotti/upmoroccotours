@@ -34,7 +34,7 @@ const hd=$('header.top');if(hd&&document.body.classList.contains('over')){const 
 // carte 3D, chargée seulement à l'approche
 const el=$('#map');
 if(el){const near=new IntersectionObserver(async es=>{if(!es.some(e=>e.isIntersecting))return;near.disconnect();
-  try{const[{createMap},data]=await Promise.all([import(base+'map.js'),fetch(base+'routes.json').then(r=>r.json())]);
+  try{const[{createMap},data]=await Promise.all([import(base+'map.js?v='+document.documentElement.dataset.v),fetch(base+'routes.json?v='+document.documentElement.dataset.v).then(r=>r.json())]);
    const wide=matchMedia('(min-width:900px)');const sh=()=>el.dataset.mode==='home'&&wide.matches?[.36,-.05]:el.dataset.mode==='home'?[0,-.14]:[0,0];
    const map=await createMap(el,{base,names:data.names,places:data.places,shift:sh(),pad:el.dataset.mode==='home'?1.22:1.3});wide.addEventListener('change',()=>map.setShift(sh()));
    const segs=t=>t.map(k=>{const l=data.legs[k];return l.at?{stops:[l.at],at:l.at}:l});

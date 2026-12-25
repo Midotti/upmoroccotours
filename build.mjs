@@ -1,5 +1,5 @@
 // Génère le site statique dans dist/.  SITE_URL=https://… BASE=/ NOINDEX=1 node build.mjs
-import fs from 'fs';import path from 'path';
+import fs from 'fs';import path from 'path';import {createHash} from 'crypto';
 import {legs,names} from './data/legs.mjs';import {tours,activities,daytrips,starts} from './data/tours.mjs';import {posts} from './data/blog.mjs';import {seo,actHl,landing,actMore,dayMore} from './data/seo.mjs';
 const {places,legs:R}=JSON.parse(fs.readFileSync('data/routes.json'));const PH=JSON.parse(fs.readFileSync('data/photos.json'));
 const SITE=(process.env.SITE_URL||'https://upmoroccotours.com').replace(/\/$/,''),B=process.env.BASE||'/',NOINDEX=!!process.env.NOINDEX;
@@ -8,6 +8,8 @@ const WA='212708137836',TEL='+212 708 137 836',MAIL='upmoroccotours@gmail.com';
 const SOCIAL=[['instagram','Instagram','https://www.instagram.com/upmoroccotours'],['tiktok','TikTok','https://www.tiktok.com/@up.morocco.tours'],['youtube','YouTube','https://www.youtube.com/@upmoroccotours'],['wechat','WeChat','wechat-qr.png'],['xiaohongshu','Xiaohongshu (RedNote)','https://www.xiaohongshu.com/user/profile/67a691c4000000000d00a430']];
 const ico=k=>`<svg class="i-${k}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${fs.readFileSync(`src/icons/${k}.svg`,'utf8').match(/ d="([^"]+)"/)[1]}"/></svg>`;
 for(const[,n,l]of SOCIAL)if(!l)console.warn('lien à ajouter : '+n);
+// Version des fichiers, pour que les visiteurs reçoivent toujours les derniers styles et scripts
+const VER=createHash('sha1').update(['src/site.css','src/site.js','src/map.js','data/routes.json','data/legs.mjs'].map(f=>fs.readFileSync(f)).join('')).digest('hex').slice(0,8);
 const D='dist';fs.rmSync(D,{recursive:true,force:true});fs.cpSync('static',D,{recursive:true});
 const h=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const u=p=>B+(p?p.replace(/^\//,'').replace(/\/?$/,'/'):'');
@@ -23,7 +25,7 @@ function page(url,{title,md,body,og='hero',over=false,ld=[],crumbs,cls='',noinde
  if(title.length>62)console.warn('titre long',title.length,title);if(md.length>158||md.length<90)console.warn('desc',md.length,url,md);
  const can=SITE+'/'+(url?url+'/':'');const graph=[org,...ld];if(crumbs)graph.push({'@type':'BreadcrumbList',itemListElement:[['Home',''],...crumbs,[null,url]].filter(c=>c[0]).map((c,i)=>({'@type':'ListItem',position:i+1,name:c[0],item:SITE+'/'+(c[1]?c[1]+'/':'')}))});
  const html=`<!doctype html>
-<html lang="en" data-base="${B}">
+<html lang="en" data-base="${B}" data-v="${VER}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${h(title)}</title>
@@ -33,7 +35,7 @@ ${NOINDEX||noindex?'<meta name="robots" content="noindex">':`<link rel="canonica
 <meta name="theme-color" content="#102654">
 <link rel="icon" href="${B}icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="${B}icon-180.png">
 <link rel="preload" href="${B}fonts/f2.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${B}site.css">
+<link rel="stylesheet" href="${B}site.css?v=${VER}">
 <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')}</script>
 </head>
 <body class="${over?'over ':''}${cls}">
@@ -48,7 +50,7 @@ ${NOINDEX||noindex?'<meta name="robots" content="noindex">':`<link rel="canonica
 <div><h2>Talk to us</h2><ul><li><a href="${wa('Hello Up Morocco Tours!')}" target="_blank" rel="noopener">WhatsApp ${TEL}</a></li><li><a href="mailto:${MAIL}">${MAIL}</a></li><li>Marrakesh 40160, Morocco</li></ul><ul class="soc" aria-label="Social media">${SOCIAL.map(([k,n,l])=>`<li>${k==='wechat'&&l?`<a href="${B+l}" data-wechat aria-haspopup="dialog" aria-label="${n}" title="${n}">${ico(k)}</a>`:l?`<a href="${h(l)}" target="_blank" rel="noopener" aria-label="${n}" title="${n}">${ico(k)}</a>`:`<span role="img" aria-label="${n}" title="${n}">${ico(k)}</span>`}</li>`).join('')}</ul></div></div>
 <p class="legal">© ${new Date().getFullYear()} Up Morocco Tours · <a href="${u('credits')}">Photo and map credits</a></p></footer>
 <dialog id="wechat" aria-labelledby="wx-t"><button type="button" class="x" aria-label="Close"></button><h2 id="wx-t">Add us on WeChat</h2><p lang="zh-Hans">微信扫一扫，添加我们</p><img src="${B}wechat-qr.png" width="720" height="720" loading="lazy" alt="WeChat QR code for Morocco with Ahmed"><p class="small">On your phone? Save this image, then open WeChat, tap Scan and pick it from your album.<br><span lang="zh-Hans">手机用户：保存图片，在微信“扫一扫”中从相册选取。</span></p><a class="btn" href="${B}wechat-qr.png" download="up-morocco-tours-wechat.png">Save the QR code</a></dialog>
-<script type="module" src="${B}site.js"></script>
+<script type="module" src="${B}site.js?v=${VER}"></script>
 </body></html>`;
  const f=path.join(D,url==='404'?'404.html':path.join(url,'index.html'));fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,html);if(!noindex)pages.push(url)}
 const nights=t=>t.days-1;const len=t=>`${t.days} days, ${nights(t)} night${nights(t)>1?'s':''}`;
