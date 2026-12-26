@@ -13,15 +13,16 @@ const nav=$('#menu'),mb=$('#menu-btn');mb?.addEventListener('click',()=>{const o
 const lgm=$('.langs');addEventListener('click',e=>{if(lgm?.open&&!lgm.contains(e.target))lgm.open=false});addEventListener('keydown',e=>{if(e.key==='Escape'&&lgm?.open){lgm.open=false;$('summary',lgm).focus()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open'))mb.click()});
 // accueil : fondu lent entre cinq lieux ; les autres photos se chargent après la page
-const hr=$('.hero'),pl=$('.places');if(hr&&pl){const still=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('.slides'),bt=$$('button[data-c]',pl),hp=$('.hp',pl);let i=0,tm=0,run=!still,vis=true,sl=[];
- const arm=()=>{clearTimeout(tm);const on=run&&vis&&!document.hidden;pl.classList.remove('run');if(on){void pl.offsetWidth;pl.classList.add('run');tm=setTimeout(()=>show((i+1)%sl.length),6500)}};
- const show=async(n,user)=>{clearTimeout(tm);const g=$('img',sl[n]);g.loading='eager';try{await g.decode()}catch{}if(n!==i){const o=sl[i];setTimeout(()=>{if(!o.classList.contains('on'))o.classList.remove('go')},1700);o.classList.remove('on')}i=n;sl[n].classList.add('on');if(!still)sl[n].classList.add('go');$('#pl-n').textContent=bt[n].ariaLabel||bt[n].getAttribute('aria-label');bt.forEach((b,k)=>k===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));arm()};
- const start=()=>{box.append($('#hs').content.cloneNode(true));sl=$$('.sl',box);pl.hidden=false;sl[0].classList.add('go');bt.forEach((b,k)=>b.onclick=()=>show(k));hp.onclick=()=>{run=!run;hp.setAttribute('aria-label',run?L.pauseP:L.playP);box.classList.toggle('hold',!run);arm()};if(still){run=false;hp.setAttribute('aria-label',L.playP)}
+const hr=$('.hero'),pl=$('.places');if(hr&&pl){const still=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('.slides'),bt=$$('button[data-c]',pl),hp=$('.hp',pl);let i=0,tm=0,pre=0,run=!still,vis=true,sl=[];
+ const arm=()=>{clearTimeout(tm);const on=run&&vis&&!document.hidden;pl.classList.remove('run');if(on){void pl.offsetWidth;pl.classList.add('run');pre=setTimeout(()=>ready((i+1)%sl.length),4200);tm=setTimeout(()=>show((i+1)%sl.length),6500)}};
+ const ready=n=>{if(!sl[n].isConnected)box.append(sl[n])};
+ const show=async(n,user)=>{clearTimeout(tm);clearTimeout(pre);ready(n);const g=$('img',sl[n]);g.loading='eager';try{await g.decode()}catch{}if(n!==i){const o=sl[i];setTimeout(()=>{if(!o.classList.contains('on'))o.classList.remove('go')},1700);o.classList.remove('on')}i=n;sl[n].classList.add('on');if(!still)sl[n].classList.add('go');$('#pl-n').textContent=bt[n].ariaLabel||bt[n].getAttribute('aria-label');bt.forEach((b,k)=>k===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));arm()};
+ const start=()=>{sl=[$('.sl',box),...[...$('#hs').content.children].map(x=>x.cloneNode(true))];pl.classList.remove('wait');sl[0].classList.add('go');bt.forEach((b,k)=>b.onclick=()=>show(k));hp.onclick=()=>{run=!run;hp.setAttribute('aria-label',run?L.pauseP:L.playP);box.classList.toggle('hold',!run);arm()};if(still){run=false;hp.setAttribute('aria-label',L.playP)}
   new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;arm()}).observe(hr);document.addEventListener('visibilitychange',arm);$('#f-from')?.addEventListener('change',e=>{const k=bt.findIndex(b=>b.dataset.c===e.target.value);if(k>=0)show(k)});arm()};
  document.readyState==='complete'?start():addEventListener('load',start)}
 // route Marrakech – Merzouga : la bande avance avec le défilement de la page
 const rd=$('#road');if(rd&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const st=$('.strip',rd),box=$('.stick',rd),cm=$('.camel',rd),km=$('#r-km'),at=$('#r-at'),fg=$$('figure',st),pics=fg.map(f=>$('img',f)),cap=$('figcaption',st);
- const tint=[[0,185,80,31],[.45,170,66,30],[.72,112,44,62],[1,11,21,48]];let max=1,xs=[],y0=0,vw=0,p=0,raf=0,near=false;rd.classList.add('pin');
+ const tint=[[0,168,70,26],[.45,154,58,28],[.72,112,44,62],[1,11,21,48]];let max=1,xs=[],y0=0,vw=0,p=0,raf=0,near=false;rd.classList.add('pin');
  const size=()=>{vw=box.clientWidth;xs=fg.map(f=>f.offsetLeft);max=Math.max(1,st.scrollWidth-vw);rd.style.height=max*1.15+innerHeight+'px';y0=cap.offsetTop+st.offsetTop;go()};
  const goal=()=>Math.max(0,Math.min(1,-rd.getBoundingClientRect().top/(rd.offsetHeight-innerHeight)));
  const paint=t=>{const x=p*max,n=xs.length-1,mx=xs[0]+p*(xs[n]-xs[0]);let i=0;while(i<n-1&&mx>=xs[i+1])i++;const f=Math.min(1,(mx-xs[i])/(xs[i+1]-xs[i])),a=+fg[i].dataset.km,b=+fg[i+1].dataset.km,on=f>.6?i+1:i;
@@ -51,7 +52,7 @@ if(el){const near=new IntersectionObserver(async es=>{if(!es.some(e=>e.isInterse
    const map=await createMap(el,{base,names:data.names,places:data.places,shift:sh(),pad:el.dataset.mode==='home'?1.22:1.3});wide.addEventListener('change',()=>map.setShift(sh()));
    const segs=t=>t.map(k=>{const l=data.legs[k];return l.at?{stops:[l.at],at:l.at}:l});
    if(el.dataset.legs){map.setRoute(segs(el.dataset.legs.split(' ')));days(map)}else{window.__map={map,segs};document.dispatchEvent(new Event('map'))}
-  }catch(e){console.error(e);el.classList.add('failed')}},{rootMargin:'600px'});near.observe(el)}
+  }catch(e){console.error(e);el.classList.add('failed')}},{rootMargin:el.dataset.mode==='home'?'-50px':'600px'});near.observe(el)}
 function days(map){const d=$$('.day');let on=-2;const f=()=>{const y=innerHeight*(matchMedia('(min-width:900px)').matches?.5:.72);let k=-1;d.forEach((e,i)=>{if(e.getBoundingClientRect().top<y)k=i});const last=d[d.length-1].getBoundingClientRect();if(last.bottom<innerHeight*.3)k=-1;if(k===on)return;on=k;d.forEach((e,i)=>e.classList.toggle('on',i===k));map.focus(k<0?null:k)};addEventListener('scroll',f,{passive:true});f()}
 // recherche d'itinéraire (accueil)
 const F=$('#finder');

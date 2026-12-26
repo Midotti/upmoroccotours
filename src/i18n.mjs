@@ -13,7 +13,8 @@ export function langue({lang,PRE,D,names:_}){const hans=lang==='zh-Hans';
   const missing=new Map;
   const names=s=>{const p=s.split(', ');return p.length>1&&p.every(x=>dict.has(x)&&x.length<24)?p.map(x=>dict.get(x)).join('、'):null};
   const R=[
-   [/^Day (\d+)$/,m=>`第 ${m[1]} 天`],[/^Day (\d+): (.+)$/,m=>`第 ${m[1]} 天：${tr(m[2])}`],
+   [/^(\d+)-day itinerary, day by day$/,m=>`${m[1]} 天每日行程`],
+ [/^Day (\d+)$/,m=>`第 ${m[1]} 天`],[/^Day (\d+): (.+)$/,m=>`第 ${m[1]} 天：${tr(m[2])}`],
    [/^(\d+) days?, (\d+) nights?$/,m=>`${m[1]} 天 ${m[2]} 夜`],[/^about ([\d.]+) km$/,m=>`約 ${m[1]} 公里`],
    [/^About (?:(\d+) km, )?([\d.]+(?: to [\d.]+)?) hours of driving$/,m=>`車程${m[1]?`約 ${m[1]} 公里，`:'約 '}${m[2].replace(' to ','～')} 小時`],
    [/^<0>(\d+)<\/0> days$/,m=>`<0>${m[1]}</0> 天`],[/^km (\d+)$/,m=>`${m[1]} 公里`],[/^All (\d+) tours$/,m=>`查看全部 ${m[1]} 條行程`],[/^(\d+) tours$/,m=>`${m[1]} 條行程`],
@@ -37,7 +38,8 @@ export function langue({lang,PRE,D,names:_}){const hans=lang==='zh-Hans';
    const link=l=>{if(!l.startsWith(B))return l;const p=l.slice(B.length),[a,h]=p.split('#');return isPage(a.replace(/\/$/,''))?B+PRE+a+(h!==undefined?'#'+h:''):l};
    const attrs=(s,t)=>s.replace(/ (href|alt|aria-label|title|placeholder|content|data-l)="([^"]*)"/g,(m,k,v)=>{const d=dec(v);
      if(k==='href'){if(d.startsWith('https://wa.me/')){const u=new URL(d),x=u.searchParams.get('text');if(hans&&!/^Hello Up Morocco Tours!$/.test(x))return ` href="${B}wechat-qr.png" data-wechat data-copy="${enc(fx('您好！我想詢問摩洛哥行程。')+'\n'+x)}"`;return ` href="${enc(u.origin+u.pathname+'?text='+encodeURIComponent(fx('您好！我想詢問摩洛哥行程。')+'\n'+x))}"`}return ` href="${enc(link(d))}"`}
-     if(k==='content'&&!/name="description"|og:title|og:description/.test(s))return /og:url/.test(s)?` content="${enc(d.replace(SITE+'/',SITE+'/'+PRE))}"`:m;return ` ${k}="${enc(tr(d,w))}"`});
+     if(k==='content'&&/name="description"/.test(s)){const z=tr(d,w);return ` content="${enc(/[\u4e00-\u9fff]/.test(z)&&z.length<62?z+fx('由馬拉喀什在地家族團隊規劃。'):z)}"`}
+   if(k==='content'&&!/name="description"|og:title|og:description/.test(s))return /og:url/.test(s)?` content="${enc(d.replace(SITE+'/',SITE+'/'+PRE))}"`:m;return ` ${k}="${enc(tr(d,w))}"`});
    const inl=n=>n.x!==undefined||(INLINE.has(n.t)&&(n.c||[]).every(inl));const has=n=>n.x!==undefined?!!n.x.trim():(n.c||[]).some(has);
    const out=n=>{if(n.x!==undefined){const s=dec(n.x),a=s.match(/^\s*/)[0],b=s.match(/\s*$/)[0];return s.trim()?a+enc(tr(s,w))+b:n.x}
     if(n.t==='script'){if(/ld\+json/.test(n.raw)){const j=JSON.parse(n.body),wk=(o,k)=>typeof o==='string'?(['url','item','mainEntityOfPage'].includes(k)&&o.startsWith(SITE)?o.replace(SITE+'/',SITE+'/'+PRE):['name','description','text','headline'].includes(k)?tr(o,w):o):Array.isArray(o)?o.map(x=>wk(x,k)):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([q,v])=>[q,o['@id']&&o['@type']==='TravelAgency'?v:wk(v,q)])):o;return n.raw+JSON.stringify(wk(j)).replace(/</g,'\\u003c')+'</script>'}
