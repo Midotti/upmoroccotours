@@ -19,7 +19,11 @@ En ligne en version d'essai, cachée de Google : https://midotti.github.io/upmor
 
 ## Le jour de la mise en ligne définitive (SEO)
 
-1. Sauvegarder l'ancien WordPress, puis envoyer `dist/` (construit avec `node build.mjs`, sans option) dans `public_html`, fichier `.htaccess` compris.
-2. Google Search Console : ajouter `upmoroccotours.com`, puis envoyer `https://upmoroccotours.com/sitemap.xml`. Faire de même dans Bing Webmaster Tools.
-3. Vérifier que `https://upmoroccotours.com/robots.txt` autorise l'indexation et que les pages ne contiennent pas « noindex ».
-4. Créer ou compléter la fiche Google Business Profile, avec le lien du site, et demander des avis aux clients.
+1. Dans hPanel, faire une sauvegarde complète (fichiers et base de données) et la télécharger.
+2. Dans le gestionnaire de fichiers, déplacer tout le contenu de `public_html` dans un dossier hors de `public_html` (par exemple `ancien-site`), fichiers cachés compris. Ne pas toucher aux e-mails ni aux DNS.
+3. Envoyer `upmoroccotours-site.zip` dans `public_html` et l'extraire sur place. Vérifier que `.htaccess` et `index.html` sont directement dans `public_html`, puis supprimer le zip.
+4. Vider le cache (CDN et LiteSpeed) dans hPanel, et vérifier que « Forcer HTTPS » est actif.
+5. Tester l'accueil, un circuit, les deux versions chinoises et une ancienne adresse. En cas de problème, remettre l'ancien contenu dans `public_html`.
+6. Google Search Console : ajouter `upmoroccotours.com`, puis envoyer `https://upmoroccotours.com/sitemap.xml`. Faire de même dans Bing Webmaster Tools.
+7. Vérifier que `https://upmoroccotours.com/robots.txt` autorise l'indexation et que les pages ne contiennent pas « noindex ».
+8. Créer ou compléter la fiche Google Business Profile, avec le lien du site, et demander des avis aux clients.

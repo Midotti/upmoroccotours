@@ -225,6 +225,7 @@ const red={};for(const t of tours)for(const o of t.old||[])red['trip/'+o]='trip/
 Object.assign(red,{'trip':'morocco-itineraries','private-morocco-itineraries':'morocco-itineraries','we-love-influencers':'contact','shop':'morocco-itineraries','cart':'','checkout-2':'','wishlist':'','wishlist-2':'','trip-types':'morocco-itineraries','trip-types-2':'morocco-itineraries','trip-search-result':'morocco-itineraries','trip-search-result-2':'morocco-itineraries','search-result':'morocco-itineraries','travellers-information':'contact','travellers-information-2':'contact',
  'destinations/tangier-tours':'tangier-tours','destinations/chefchaouen':'tangier-tours','destinations/ouarzazate-tours':'ouarzazate-tours','destinations/ait-ben-haddou':'desert-tours-from-marrakech','destinations/morocco-desert-tours-from-casablanca':'morocco-desert-tours-from-casablanca','destinations/rabat':'morocco-desert-tours-from-casablanca','destinations/fes-desert-tours':'fes-desert-tours','destinations/errachidia-desert-tours':'errachidia-desert-tours','destinations/desert-tours-from-marrakech':'desert-tours-from-marrakech','destinations/agadir':'desert-tours-from-agadir','destinations/agafay':'trip/'+activities[0].slug,'destinations/merzouga':'top-things-to-do-in-merzouga','destinations/morocco-itineraries':'morocco-itineraries'});
 fs.writeFileSync(D+'/.htaccess',`# Up Morocco Tours : redirections des anciennes adresses
+DirectoryIndex index.html
 ErrorDocument 404 /404.html
 Options -Indexes
 RewriteEngine On
@@ -235,16 +236,13 @@ ${Object.entries(red).map(([a,b])=>`RewriteRule ^${a.replace(/[.]/g,'\\.')}/?$ $
 RewriteRule ^(destinations|wpt-testimonial|trip-types?|activities)/.+ ${SITE}/morocco-itineraries/ [R=301,L]
 RewriteRule ^(feed|comments)(/.*)?$ ${SITE}/ [R=301,L]
 RewriteRule ^(sitemap_index|wp-sitemap|page-sitemap|trip-sitemap|sitemap775)\\.xml$ ${SITE}/sitemap.xml [R=301,L]
-# Une seule adresse par page : https, sans www, avec la barre finale
+# Une seule adresse par page : sans www, avec la barre finale. Le passage en https est fait par Hostinger
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteCond %{REQUEST_URI} !/$
 RewriteRule ^(.*)$ ${SITE}/$1/ [R=301,L]
 RewriteCond %{THE_REQUEST} \\s/[^?\\s]*index\\.html [NC]
 RewriteRule ^(.*?)index\\.html$ ${SITE}/$1 [R=301,L]
 RewriteCond %{HTTP_HOST} ^www\\. [NC]
-RewriteRule ^(.*)$ ${SITE}/$1 [R=301,L]
-RewriteCond %{HTTPS} off
-RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
 RewriteRule ^(.*)$ ${SITE}/$1 [R=301,L]
 DirectorySlash Off
 <IfModule mod_expires.c>
