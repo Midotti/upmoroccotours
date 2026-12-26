@@ -24,7 +24,8 @@ export function langue({lang,PRE,D,names:_}){const hans=lang==='zh-Hans';
    [/^3D relief map of the route: (.+)$/,m=>`行程 3D 立體地圖：${tr(m[1])}`],
    [/^(\d+) (January|December) (\d{4})$/,m=>`${m[3]} 年 ${m[2]==='January'?1:12} 月 ${m[1]} 日`],
    [/^Up Morocco Tours, <0>(.+)<\/0>$/,m=>`Up Morocco Tours，<0>${tr(m[1])}</0>`],
-   [/^© (\d+) Up Morocco Tours · <0>.+<\/0>$/,m=>`© ${m[1]} Up Morocco Tours · <0>照片與地圖來源</0>`],
+   [/^Last updated: <0>(.+)<\/0>$/,m=>`最後更新：<0>${tr(m[1])}</0>`],
+ [/^© (\d+) Up Morocco Tours · <0>.+<\/0>$/,m=>`© ${m[1]} Up Morocco Tours · <0>照片與地圖來源</0>`],
    [/^<0>(.+)<\/0>, ([^<]+)$/,m=>`<0>${tr(m[1])}</0>，${m[2]}`],
   ];
   // Titres : coupures de ligne entre les mots seulement (balises <wbr>), jamais au milieu d'un nom de lieu
